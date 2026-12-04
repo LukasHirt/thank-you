@@ -25,4 +25,4 @@ concurrency:
 jobs:
   zizmor:
     name: Zizmor
-    uses: owncloud/reusable-workflows/.github/workflows/zizmor.yml@04aafe2344ca6b71fbef67c94785266563553b4c # main
+    uses: owncloud/reusable-workflows/.github/workflows/zizmor.yml@12e678ff7fd73cb8ed9aa9564b96ef67c757ad86 # main
