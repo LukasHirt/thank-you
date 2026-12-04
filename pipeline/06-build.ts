@@ -30,7 +30,7 @@ import type {
 const repos = await listRepos()
 const identities = readJSON<Identities>(path.join(RAW, 'identities.json'), {})
 const extras = readJSON<Extras>(path.join(RAW, 'extras.json'), {})
-const BASE_URL = process.env.BASE_URL || 'https://lukashirt.github.io/owncloud-thank-you/'
+const BASE_URL = process.env.BASE_URL || 'https://lukashirt.github.io/thank-you/'
 
 // ---------- bots & non-people: see isBot in rules.ts
 
