@@ -383,10 +383,10 @@ beats.push({
 })
 beats.push({
   day: dayOf('2023-11-14'),
-  kind: 'project',
+  kind: 'sky',
   title: 'ownCloud joins Kiteworks',
   sub: 'A new home, and the sky keeps growing.',
-  project: 1
+  project: -1
 })
 // the Nth person to contribute code
 let codeCount = 0

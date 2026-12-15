@@ -14,7 +14,7 @@ export interface Project {
   since: number
 }
 
-export type BeatKind = 'announce' | 'project' | 'count' | 'peak' | 'you' | 'finale'
+export type BeatKind = 'announce' | 'project' | 'count' | 'peak' | 'sky' | 'you' | 'finale'
 
 /** A chapter of the story: the show slows down and holds on it. */
 export interface Beat {
