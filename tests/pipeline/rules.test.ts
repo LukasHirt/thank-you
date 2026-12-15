@@ -3,12 +3,14 @@ import {
   EMAIL_RE,
   findEmail,
   isBot,
+  mergeSameMonth,
   normName,
   persona,
   projectOf,
   scrubEmails
 } from '../../pipeline/rules.ts'
 import type { PersonaStats } from '../../pipeline/rules.ts'
+import type { Beat } from '../../src/types.ts'
 
 describe('isBot', () => {
   it.each([
@@ -196,5 +198,69 @@ describe('findEmail', () => {
     expect(findEmail('a@b.cd')).toBe('a@b.cd')
     expect(findEmail('a@b.cd')).toBe('a@b.cd')
     expect(EMAIL_RE.lastIndex).toBe(0)
+  })
+})
+
+describe('mergeSameMonth', () => {
+  const day = (iso: string) => (Date.parse(`${iso}T00:00:00Z`) - Date.UTC(2010, 0, 1)) / 86400000
+  const DOCS = 6,
+    IOS = 5
+  const docs: Beat = {
+    day: day('2012-10-26'),
+    kind: 'project',
+    title: 'Documentation finds a home',
+    sub: 'Knowledge, written down for everyone who comes next.',
+    project: DOCS
+  }
+  const ios: Beat = {
+    day: day('2012-10-29'),
+    kind: 'project',
+    title: 'ownCloud arrives on iOS',
+    sub: 'iPhone and iPad join the sky.',
+    project: IOS
+  }
+
+  it('folds project chapters of the same month into one', () => {
+    expect(mergeSameMonth([docs, ios])).toEqual([
+      {
+        day: docs.day,
+        kind: 'project',
+        title: 'Documentation finds a home, and ownCloud arrives on iOS',
+        sub: 'Knowledge, written down for everyone who comes next. iPhone and iPad join the sky.',
+        project: DOCS,
+        also: [IOS]
+      }
+    ])
+  })
+
+  it('leaves project chapters in different months alone', () => {
+    const jan: Beat = { ...docs, day: day('2010-01-17') }
+    const mar: Beat = { ...ios, day: day('2010-03-02') }
+    // the last day of one month and the first of the next are different months
+    const endOct: Beat = { ...docs, day: day('2012-10-31') }
+    const startNov: Beat = { ...ios, day: day('2012-11-01') }
+    expect(mergeSameMonth([jan, mar])).toEqual([jan, mar])
+    expect(mergeSameMonth([endOct, startNov])).toEqual([endOct, startNov])
+  })
+
+  it('never merges count or peak chapters', () => {
+    const count: Beat = {
+      day: day('2012-10-27'),
+      kind: 'count',
+      n: 100,
+      star: 3,
+      title: 'n',
+      project: 0
+    }
+    const peak: Beat = { day: day('2012-10-28'), kind: 'peak', title: 'p', project: -1, year: 2012 }
+    expect(mergeSameMonth([docs, count])).toEqual([docs, count])
+    expect(mergeSameMonth([peak, ios])).toEqual([peak, ios])
+  })
+
+  it('does not modify its input', () => {
+    const input = [docs, ios]
+    const copy = structuredClone(input)
+    mergeSameMonth(input)
+    expect(input).toEqual(copy)
   })
 })

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vite-plus/test'
 import {
+  chapterFrame,
+  chapterProjects,
   countUpTo,
   dateOf,
   dayOf,
@@ -88,5 +90,41 @@ describe('labelName', () => {
   })
   it('is the name for a project that was never renamed', () => {
     expect(labelName(base, 0)).toBe('Desktop')
+  })
+})
+
+describe('chapter framing', () => {
+  const projects = [
+    { center: [0, 0] as [number, number], radius: 0.62 },
+    { center: [0.2744, 0.8412] as [number, number], radius: 0.3273 },
+    { center: [0.2744, -0.8412] as [number, number], radius: 0.2851 },
+    { center: [1, 1] as [number, number], radius: 0.1 }
+  ]
+
+  it('lists the chapter projects that exist, the main one first', () => {
+    expect(chapterProjects({ project: 2 }, 4)).toEqual([2])
+    expect(chapterProjects({ project: 2, also: [1] }, 4)).toEqual([2, 1])
+    expect(chapterProjects({ project: -1 }, 4)).toEqual([])
+    expect(chapterProjects({ project: -2, also: [9, 3] }, 4)).toEqual([3])
+  })
+
+  it('frames one constellation exactly as before', () => {
+    const fit = () => 99
+    expect(chapterFrame(projects, [0], fit)).toEqual({ x: 0, y: 0, dist: 0.62 * 4.6 })
+    expect(chapterFrame(projects, [3], fit)).toEqual({ x: 1, y: 1, dist: 1.05 })
+  })
+
+  it('frames several constellations around their middle, with room for their rings', () => {
+    const asked: number[][] = []
+    const f = chapterFrame(projects, [2, 1], (hw, hh) => (asked.push([hw, hh]), 4))
+    expect(f.x).toBeCloseTo(0.2744)
+    expect(f.y).toBeCloseTo((0.8412 + 0.3273 - 0.8412 - 0.2851) / 2)
+    // the screen decides the distance, for the box around both edges plus ring room
+    expect(f.dist).toBe(4)
+    expect(asked[0][1]).toBeCloseTo(((0.8412 + 0.3273 - (-0.8412 - 0.2851)) / 2) * 1.35)
+  })
+
+  it('may zoom out past the whole-sky view when the screen needs it', () => {
+    expect(chapterFrame(projects, [2, 1], () => 9).dist).toBe(9)
   })
 })

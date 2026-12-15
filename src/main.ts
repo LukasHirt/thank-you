@@ -10,6 +10,8 @@ import {
   $,
   DAY0,
   avatar,
+  chapterFrame,
+  chapterProjects,
   countUpTo,
   dateOf,
   esc,
@@ -315,11 +317,15 @@ function startBeat(b: Beat) {
   document.body.classList.add('in-beat')
   if (!sky) return
   const color = b.kind === 'you' ? '#ffcb6b' : proj?.color || '#ffffff'
-  if (b.kind === 'project') {
-    const c = proj.center
-    sky.flyToPoint(c[0], c[1], Math.max(1.05, proj.radius * 4.6), { instant: reduced })
-    sky.flareProject(b.project, 1)
-    sky.shockwave(c[0], c[1], color, Math.max(0.9, proj.radius * 3.2))
+  const pis = chapterProjects(b, data.projects.length)
+  if (b.kind === 'project' && pis.length) {
+    const f = chapterFrame(data.projects, pis, (hw, hh) => sky.fitBox(hw, hh))
+    sky.flyToPoint(f.x, f.y, f.dist, { instant: reduced })
+    sky.flareProject(pis[0], 1, pis.slice(1))
+    for (const pi of pis) {
+      const p = data.projects[pi]
+      sky.shockwave(p.center[0], p.center[1], p.color, Math.max(0.9, p.radius * 3.2))
+    }
   } else if (b.kind === 'count' || b.kind === 'you' || b.kind === 'announce') {
     // the announcement belongs to no one: it lights the first star but opens no card
     const [x, y, z] = starWorld(b.star ?? 0)
@@ -351,12 +357,16 @@ function endBeat({ quiet = false } = {}) {
   if (sky && !quiet && !reduced) {
     // let go of the moment: a ring collapses back in and the stars breathe out
     const proj = data.projects[b.project]
-    if (b.kind === 'project') {
-      sky.release(b.project)
-      sky.shockwave(proj.center[0], proj.center[1], proj.color, Math.max(0.9, proj.radius * 3.2), {
-        implode: true,
-        dur: 1.5
-      })
+    const pis = chapterProjects(b, data.projects.length)
+    if (b.kind === 'project' && pis.length) {
+      sky.release(pis[0], 1.6, pis.slice(1))
+      for (const pi of pis) {
+        const p = data.projects[pi]
+        sky.shockwave(p.center[0], p.center[1], p.color, Math.max(0.9, p.radius * 3.2), {
+          implode: true,
+          dur: 1.5
+        })
+      }
       sound.chapterRelease(1.5 * 0.88)
     } else if (b.kind === 'count' || b.kind === 'you' || b.kind === 'announce') {
       const [x, y, z] = starWorld(b.star ?? 0)

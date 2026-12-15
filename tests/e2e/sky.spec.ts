@@ -115,6 +115,24 @@ test('the Desktop constellation starts out as csync', async ({ page }) => {
   expect(problems).toEqual([])
 })
 
+test('Docs and iOS share the October 2012 chapter', async ({ page }) => {
+  const problems = watch(page)
+  const title = 'Documentation finds a home, and ownCloud arrives on iOS'
+  const ios = sky.projects.findIndex((p) => p.id === 'ios')
+  const chapter = sky.milestones.find((m) => m.title === title)
+  expect(chapter?.also).toContain(ios)
+  expect(new Date(Date.UTC(2010, 0, 1) + (chapter?.day ?? 0) * 86400000).toISOString()).toMatch(
+    /^2012-10-/
+  )
+  expect(sky.milestones.find((m) => m.title === 'ownCloud arrives on iOS')).toBeUndefined()
+  await page.goto('./')
+  await page.getByRole('button', { name: 'Explore the sky' }).click()
+  await page.getByRole('button', { name: new RegExp(`^Jump to chapter: ${title}`) }).click()
+  await expect(page.locator('#beat .beat-title')).toHaveText(title)
+  await expect(page.locator('#beat .beat-date')).toHaveText('October 2012')
+  expect(problems).toEqual([])
+})
+
 test('search opens a story, and you can switch to someone else', async ({ page }) => {
   const problems = watch(page)
   await page.goto('./')

@@ -26,6 +26,8 @@ export interface Beat {
   sub?: string
   /** project index, -1 = the whole sky */
   project: number
+  /** further projects sharing this chapter (project chapters in the same month) */
+  also?: number[]
   /** star index for person chapters */
   star?: number
   /** n-th contributor for count chapters */
