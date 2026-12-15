@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
 import type { PeopleShard, SkyData } from '../../src/types.ts'
-import { shardOf } from '../../src/util.ts'
+import { dayOf, shardOf } from '../../src/util.ts'
 
 // pick real people from the published data, so the tests follow data refreshes
 const sky = JSON.parse(readFileSync('public/data/sky.json', 'utf8')) as SkyData
@@ -99,6 +99,19 @@ test('Kiteworks belongs to the whole sky', async ({ page }) => {
   await page.getByRole('button', { name: 'Explore the sky' }).click()
   await page.getByRole('button', { name: new RegExp(`^Jump to chapter: ${k.title}`) }).click()
   await expect(page.locator('#beat .beat-title')).toHaveText(k.title)
+  expect(problems).toEqual([])
+})
+
+test('the Desktop constellation starts out as csync', async ({ page }) => {
+  const problems = watch(page)
+  const desktop = sky.projects.find((p) => p.id === 'desktop')
+  expect(desktop?.formerly).toEqual({ name: 'csync', until: dayOf('2011-02-17') })
+  const chapter = sky.milestones.find((m) => m.title === 'The desktop client is born')
+  expect(chapter?.sub).toBe('Built on csync: sync arrives on Linux, macOS and Windows.')
+  await page.goto('./')
+  await page.getByRole('button', { name: 'Explore the sky' }).click()
+  await page.getByRole('button', { name: /^Jump to chapter: The desktop client is born/ }).click()
+  await expect(page.locator('#beat .beat-title')).toHaveText('The desktop client is born')
   expect(problems).toEqual([])
 })
 

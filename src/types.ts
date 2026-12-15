@@ -12,6 +12,8 @@ export interface Project {
   radius: number
   /** day the constellation gets its name */
   since: number
+  /** the name the constellation had before `until` (a story day), e.g. Desktop was csync */
+  formerly?: { name: string; until: number }
 }
 
 export type BeatKind = 'announce' | 'project' | 'count' | 'peak' | 'sky' | 'you' | 'finale'

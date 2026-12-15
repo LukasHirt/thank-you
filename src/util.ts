@@ -1,4 +1,5 @@
 // Small shared helpers. Pure functions here are covered by tests/unit/util.test.ts.
+import type { Project } from './types.ts'
 
 /** Day 0 of the story: 2010-01-01 (UTC). */
 export const DAY0 = Date.UTC(2010, 0, 1)
@@ -35,6 +36,11 @@ export function dateOf(day: number): Date {
 /** The story day of an ISO date. */
 export function dayOf(iso: string): number {
   return Math.round((Date.parse(`${iso.slice(0, 10)}T00:00:00Z`) - DAY0) / DAY_MS)
+}
+
+/** The constellation's name on a story day: its former name until it was renamed. */
+export function labelName(p: Project, day: number): string {
+  return p.formerly && day < p.formerly.until ? p.formerly.name : p.name
 }
 
 /** "March 2013" */
