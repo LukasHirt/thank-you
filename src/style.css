@@ -1109,7 +1109,10 @@ dialog code {
   *,
   *::before,
   *::after {
-    transition-duration: 0.01ms !important;
+    /* no transitions at all, not just near-zero ones: with the default transition-property
+       of all, a short duration makes every element transition inherited properties too, so
+       a card's children stayed visibility: hidden until the next frame was rendered */
+    transition: none !important;
     animation-duration: 0.01ms !important;
   }
 }
