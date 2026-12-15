@@ -110,12 +110,13 @@ export function chapterProjects(b: { project: number; also?: number[] }, count: 
 /**
  * Where the camera looks for a chapter's constellations and how far away it stays.
  * One constellation: its centre, far enough for its radius. Several: the middle of them all,
- * far enough for every edge, but never farther than `maxDist` (the whole sky).
+ * far enough that `fit` (the camera distance for a box of half extents, given by the sky for
+ * the current screen) shows all of them with their rings, even past the whole-sky view.
  */
 export function chapterFrame(
   projects: readonly { center: readonly [number, number]; radius: number }[],
   idxs: readonly number[],
-  maxDist: number
+  fit: (halfW: number, halfH: number) => number
 ): { x: number; y: number; dist: number } {
   const ps = idxs.map((i) => projects[i])
   if (ps.length === 1) {
@@ -126,8 +127,11 @@ export function chapterFrame(
     x1 = Math.max(...ps.map((p) => p.center[0] + p.radius)),
     y0 = Math.min(...ps.map((p) => p.center[1] - p.radius)),
     y1 = Math.max(...ps.map((p) => p.center[1] + p.radius))
-  const x = (x0 + x1) / 2,
-    y = (y0 + y1) / 2
-  const reach = Math.max(...ps.map((p) => Math.hypot(p.center[0] - x, p.center[1] - y) + p.radius))
-  return { x, y, dist: Math.min(maxDist, Math.max(1.05, reach * 4.6)) }
+  // the chapter rings reach past the stars: leave them room on every side
+  const ring = 1.35
+  return {
+    x: (x0 + x1) / 2,
+    y: (y0 + y1) / 2,
+    dist: Math.max(1.05, fit(((x1 - x0) / 2) * ring, ((y1 - y0) / 2) * ring))
+  }
 }

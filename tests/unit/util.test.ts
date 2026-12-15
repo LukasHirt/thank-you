@@ -109,20 +109,22 @@ describe('chapter framing', () => {
   })
 
   it('frames one constellation exactly as before', () => {
-    expect(chapterFrame(projects, [0], 2)).toEqual({ x: 0, y: 0, dist: 0.62 * 4.6 })
-    expect(chapterFrame(projects, [3], 2)).toEqual({ x: 1, y: 1, dist: 1.05 })
+    const fit = () => 99
+    expect(chapterFrame(projects, [0], fit)).toEqual({ x: 0, y: 0, dist: 0.62 * 4.6 })
+    expect(chapterFrame(projects, [3], fit)).toEqual({ x: 1, y: 1, dist: 1.05 })
   })
 
-  it('frames several constellations around their middle, with their radii', () => {
-    const f = chapterFrame(projects, [2, 1], 99)
+  it('frames several constellations around their middle, with room for their rings', () => {
+    const asked: number[][] = []
+    const f = chapterFrame(projects, [2, 1], (hw, hh) => (asked.push([hw, hh]), 4))
     expect(f.x).toBeCloseTo(0.2744)
     expect(f.y).toBeCloseTo((0.8412 + 0.3273 - 0.8412 - 0.2851) / 2)
-    // far enough out for the farther edge of both
-    const reach = Math.max(Math.abs(0.8412 - f.y) + 0.3273, Math.abs(-0.8412 - f.y) + 0.2851)
-    expect(f.dist).toBeCloseTo(reach * 4.6)
+    // the screen decides the distance, for the box around both edges plus ring room
+    expect(f.dist).toBe(4)
+    expect(asked[0][1]).toBeCloseTo(((0.8412 + 0.3273 - (-0.8412 - 0.2851)) / 2) * 1.35)
   })
 
-  it('never zooms out beyond the whole sky for several constellations', () => {
-    expect(chapterFrame(projects, [2, 1], 3).dist).toBe(3)
+  it('may zoom out past the whole-sky view when the screen needs it', () => {
+    expect(chapterFrame(projects, [2, 1], () => 9).dist).toBe(9)
   })
 })

@@ -525,6 +525,18 @@ export class Sky {
     this.waveStart = this.time
   }
 
+  /** camera distance that shows a box of the world (half extents, before portrait rotation)
+   * inside the free band between the top bar and the bottom controls */
+  fitBox(halfW: number, halfH: number): number {
+    const w = this.container.clientWidth,
+      h = this.container.clientHeight
+    const [hw, hh] = this.portrait ? [halfH, halfW] : [halfW, halfH]
+    const t = Math.tan((this.camera.fov * Math.PI) / 360)
+    const ins = this.insets || { top: 0, bottom: 0 }
+    const avail = Math.max(0.4, (h - ins.top - ins.bottom) / h)
+    return Math.max(hh / (t * avail), hw / (t * (w / h)))
+  }
+
   /** fly the camera to a point of the world (before portrait rotation) */
   flyToPoint(
     x: number,

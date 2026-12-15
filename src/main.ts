@@ -319,7 +319,7 @@ function startBeat(b: Beat) {
   const color = b.kind === 'you' ? '#ffcb6b' : proj?.color || '#ffffff'
   const pis = chapterProjects(b, data.projects.length)
   if (b.kind === 'project' && pis.length) {
-    const f = chapterFrame(data.projects, pis, sky.baseZ)
+    const f = chapterFrame(data.projects, pis, (hw, hh) => sky.fitBox(hw, hh))
     sky.flyToPoint(f.x, f.y, f.dist, { instant: reduced })
     sky.flareProject(pis[0], 1, pis.slice(1))
     for (const pi of pis) {
