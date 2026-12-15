@@ -290,12 +290,13 @@ function startBeat(b: Beat) {
   document.body.classList.add('in-beat')
   if (!sky) return
   const color = b.kind === 'you' ? '#ffcb6b' : proj?.color || '#ffffff'
-  if (b.kind === 'project' || b.kind === 'announce') {
+  if (b.kind === 'project') {
     const c = proj.center
     sky.flyToPoint(c[0], c[1], Math.max(1.05, proj.radius * 4.6), { instant: reduced })
     sky.flareProject(b.project, 1)
     sky.shockwave(c[0], c[1], color, Math.max(0.9, proj.radius * 3.2))
-  } else if (b.kind === 'count' || b.kind === 'you') {
+  } else if (b.kind === 'count' || b.kind === 'you' || b.kind === 'announce') {
+    // the announcement belongs to no one: it lights the first star but opens no card
     const [x, y, z] = starWorld(b.star ?? 0)
     sky.flyToPoint(x, y, 0.75, { instant: reduced, z })
     sky.shockwave(x, y, color, 0.55, { z })
@@ -320,14 +321,14 @@ function endBeat({ quiet = false } = {}) {
   if (sky && !quiet && !reduced) {
     // let go of the moment: a ring collapses back in and the stars breathe out
     const proj = data.projects[b.project]
-    if (b.kind === 'project' || b.kind === 'announce') {
+    if (b.kind === 'project') {
       sky.release(b.project)
       sky.shockwave(proj.center[0], proj.center[1], proj.color, Math.max(0.9, proj.radius * 3.2), {
         implode: true,
         dur: 1.5
       })
       sound.chapterRelease(1.5 * 0.88)
-    } else if (b.kind === 'count' || b.kind === 'you') {
+    } else if (b.kind === 'count' || b.kind === 'you' || b.kind === 'announce') {
       const [x, y, z] = starWorld(b.star ?? 0)
       sky.shockwave(x, y, b.kind === 'you' ? '#ffcb6b' : proj?.color || '#ffffff', 0.55, {
         implode: true,

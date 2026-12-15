@@ -72,6 +72,23 @@ test('a chapter plays from its marker', async ({ page }) => {
   await expect(page.locator('#beat .beat-title')).toHaveText(chapter.title)
 })
 
+test('the announcement points at the first star, not a person', async ({ page }) => {
+  const a = sky.milestones.find((m) => m.kind === 'announce')
+  if (!a) throw new Error('no announce chapter in the data')
+  const sub = 'At Camp KDE in San Diego, a first point of light.'
+  const births = sky.stars.birth
+  expect(a.sub).toBe(sub)
+  expect(a.project).toBe(-1)
+  expect(a.star).toBe(births.reduce((m, b, i) => (b < births[m] ? i : m), 0))
+  const problems = watch(page)
+  await page.goto('./')
+  await page.getByRole('button', { name: 'Explore the sky' }).click()
+  await page.getByRole('button', { name: /^Jump to chapter: ownCloud is announced/ }).click()
+  await expect(page.locator('#beat .beat-sub')).toHaveText(sub)
+  await expect(page.locator('#chip')).toBeHidden()
+  expect(problems).toEqual([])
+})
+
 test('search opens a story, and you can switch to someone else', async ({ page }) => {
   const problems = watch(page)
   await page.goto('./')
