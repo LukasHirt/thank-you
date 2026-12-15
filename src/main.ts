@@ -301,6 +301,11 @@ function startBeat(b: Beat) {
     sky.flyToPoint(x, y, 0.75, { instant: reduced, z })
     sky.shockwave(x, y, color, 0.55, { z })
     if (b.kind === 'count' && state.selected == null && b.star != null) sky.select(b.star, [])
+  } else if (b.kind === 'sky') {
+    // a chapter about everyone, not one constellation: the whole sky brightens
+    sky.flyToPoint(0, 0, sky.baseZ * 1.02, { instant: reduced })
+    sky.flareProject(-2, 1)
+    sky.shockwave(0, 0, '#dfe8ff', 3.2)
   } else if (b.kind === 'peak' && b.year) {
     sky.flyToPoint(0, 0, sky.baseZ * 1.02, { instant: reduced })
     sky.flareProject(-2, 1)
@@ -336,7 +341,7 @@ function endBeat({ quiet = false } = {}) {
         z
       })
       sound.chapterRelease(1.3 * 0.88)
-    } else if (b.kind === 'peak') {
+    } else if (b.kind === 'peak' || b.kind === 'sky') {
       sky.release(-2, 1.9)
       sky.shockwave(0, 0, '#dfe8ff', 3.2, { implode: true, dur: 1.8 })
       sound.chapterRelease(1.8 * 0.88)

@@ -89,6 +89,19 @@ test('the announcement points at the first star, not a person', async ({ page })
   expect(problems).toEqual([])
 })
 
+test('Kiteworks belongs to the whole sky', async ({ page }) => {
+  const k = sky.milestones.find((m) => m.title === 'ownCloud joins Kiteworks')
+  if (!k) throw new Error('no Kiteworks chapter in the data')
+  expect(k.kind).toBe('sky')
+  expect(k.project).toBe(-1)
+  const problems = watch(page)
+  await page.goto('./')
+  await page.getByRole('button', { name: 'Explore the sky' }).click()
+  await page.getByRole('button', { name: new RegExp(`^Jump to chapter: ${k.title}`) }).click()
+  await expect(page.locator('#beat .beat-title')).toHaveText(k.title)
+  expect(problems).toEqual([])
+})
+
 test('search opens a story, and you can switch to someone else', async ({ page }) => {
   const problems = watch(page)
   await page.goto('./')
