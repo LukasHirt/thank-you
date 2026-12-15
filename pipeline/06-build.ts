@@ -15,7 +15,8 @@ import {
   normName,
   persona,
   projectOf,
-  scrubEmails as scrub
+  scrubEmails as scrub,
+  spaceChapters
 } from './rules.ts'
 import type { PersonaStats, ProjectId } from './rules.ts'
 import type {
@@ -439,10 +440,8 @@ beats.push({
 beats.sort((a, b) => a.day - b.day)
 // project chapters of the same month share one chapter
 const chapters = mergeSameMonth(beats)
-// two beats too close together feel rushed: keep the earlier one
-const milestones = chapters.filter(
-  (b, k) => k === 0 || b.day - chapters[k - 1].day > 60 || b.kind === 'count'
-)
+// two beats too close together feel rushed: keep the earlier one (see spaceChapters)
+const milestones = spaceChapters(chapters)
 
 // a constellation gets its name once its project has real history: the earliest first
 // commit among its active repos (ignoring tiny repos that would date it misleadingly)

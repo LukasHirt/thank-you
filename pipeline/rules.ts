@@ -241,6 +241,31 @@ export const UPSTREAM_REFSPECS = [
 /** `git log` arguments that leave out everything fetched with `UPSTREAM_REFSPECS`. */
 export const NOT_UPSTREAM = ['--not', '--glob=refs/upstream/*', '--glob=refs/upstream-tags/*']
 
+// ---------- chapters
+
+/** Chapters closer than this many days feel rushed: the later one is dropped. */
+export const CHAPTER_GAP = 60
+
+/**
+ * Sorts chapters by day and drops any that come within `CHAPTER_GAP` days of the last kept
+ * one. Count chapters ("Contributor number N") are always kept, and they never push another
+ * chapter out: the gap is measured against the last kept chapter that isn't a count.
+ */
+export function spaceChapters(beats: readonly Beat[]): Beat[] {
+  const out: Beat[] = []
+  let last: number | null = null
+  for (const b of [...beats].sort((a, c) => a.day - c.day)) {
+    if (b.kind === 'count') {
+      out.push(b)
+      continue
+    }
+    if (last != null && b.day - last <= CHAPTER_GAP) continue
+    out.push(b)
+    last = b.day
+  }
+  return out
+}
+
 // ---------- opt-out
 
 /** Handles listed in optout.txt: lowercase, without `@`, comments and blank lines dropped. */

@@ -7,7 +7,8 @@ import {
   normName,
   persona,
   projectOf,
-  scrubEmails
+  scrubEmails,
+  spaceChapters
 } from '../../pipeline/rules.ts'
 import type { PersonaStats } from '../../pipeline/rules.ts'
 import type { Beat } from '../../src/types.ts'
@@ -262,5 +263,36 @@ describe('mergeSameMonth', () => {
     const copy = structuredClone(input)
     mergeSameMonth(input)
     expect(input).toEqual(copy)
+  })
+})
+
+describe('spaceChapters', () => {
+  const beat = (day: number, kind: Beat['kind'], title = `${kind} ${day}`): Beat => ({
+    day,
+    kind,
+    title,
+    project: 0
+  })
+
+  it('drops a chapter within 60 days of the one before it, keeping the earlier one', () => {
+    const out = spaceChapters([beat(16, 'announce'), beat(68, 'project'), beat(412, 'project')])
+    expect(out.map((b) => b.day)).toEqual([16, 412])
+  })
+
+  it('always keeps count chapters, and they never push another chapter out', () => {
+    // contributor 1,000 arrives 56 days before the brightest year
+    const out = spaceChapters([beat(1029, 'project'), beat(2123, 'count'), beat(2179, 'peak')])
+    expect(out.map((b) => b.kind)).toEqual(['project', 'count', 'peak'])
+  })
+
+  it('measures against the last chapter that was kept', () => {
+    const out = spaceChapters([beat(0, 'project'), beat(50, 'project'), beat(100, 'project')])
+    expect(out.map((b) => b.day)).toEqual([0, 100])
+  })
+
+  it('sorts by day and leaves the input alone', () => {
+    const input = [beat(500, 'project'), beat(10, 'announce')]
+    expect(spaceChapters(input).map((b) => b.day)).toEqual([10, 500])
+    expect(input.map((b) => b.day)).toEqual([500, 10])
   })
 })
