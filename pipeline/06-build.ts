@@ -377,8 +377,9 @@ beats.push({
   day: dayOf('2010-01-17'),
   kind: 'announce',
   title: 'ownCloud is announced',
-  sub: 'Somewhere, a first point of light.',
-  project: 0
+  sub: 'At Camp KDE in San Diego, a first point of light.',
+  project: -1,
+  star: 0 // list is sorted by birth: the first star to light up
 })
 beats.push({
   day: dayOf('2023-11-14'),
