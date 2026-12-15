@@ -226,6 +226,21 @@ export function majorReleases(
   return out
 }
 
+// ---------- forks
+
+/**
+ * Refspecs that fetch a fork's upstream branches and tags into namespaces of their own.
+ * Tags matter: a fork inherits its upstream's tags, and history reachable only from them
+ * (e.g. old release tags) would otherwise count as the fork's own work.
+ */
+export const UPSTREAM_REFSPECS = [
+  '+refs/heads/*:refs/upstream/*',
+  '+refs/tags/*:refs/upstream-tags/*'
+]
+
+/** `git log` arguments that leave out everything fetched with `UPSTREAM_REFSPECS`. */
+export const NOT_UPSTREAM = ['--not', '--glob=refs/upstream/*', '--glob=refs/upstream-tags/*']
+
 // ---------- opt-out
 
 /** Handles listed in optout.txt: lowercase, without `@`, comments and blank lines dropped. */

@@ -5,6 +5,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { RAW, listRepos, pool, run, writeJSON } from './lib.ts'
 import type { CommitRecord } from './lib.ts'
+import { NOT_UPSTREAM, UPSTREAM_REFSPECS } from './rules.ts'
 
 const repos = await listRepos()
 // Repos whose early history was imported from a third-party project: only count
@@ -26,18 +27,20 @@ await pool(repos, 4, async (r) => {
   let out: string
   const range = ['--branches', '--tags']
   if (r.isFork && r.parent) {
-    // Exclude everything that also exists upstream: only owncloud's own work counts.
+    // Exclude everything that also exists upstream (branches and tags): only owncloud's
+    // own work counts.
     try {
       await run('git', [
         '-C',
         git,
         'fetch',
         '--quiet',
+        '--no-tags',
         '--filter=blob:none',
         `https://github.com/${r.parent.nameWithOwner}.git`,
-        '+refs/heads/*:refs/upstream/*'
+        ...UPSTREAM_REFSPECS
       ])
-      range.push('--not', '--glob=refs/upstream/*')
+      range.push(...NOT_UPSTREAM)
     } catch {
       console.warn(`could not fetch upstream of ${r.name}, falling back to date filter`)
     }
