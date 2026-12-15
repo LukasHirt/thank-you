@@ -6,5 +6,13 @@
       "owncloud/ocis": 2707048,
       "owncloud/ocis-rolling": 309884
     }
+  },
+  {
+    "date": "2026-12-15",
+    "pulls": {
+      "owncloud/server": 33570948,
+      "owncloud/ocis": 2923758,
+      "owncloud/ocis-rolling": 346025
+    }
   }
 ]
