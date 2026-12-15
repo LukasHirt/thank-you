@@ -22,17 +22,17 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
-    "@fontsource-variable/fraunces": "^5.3.0",
-    "@fontsource-variable/hanken-grotesk": "^5.3.0",
+    "@fontsource-variable/fraunces": "^5.3.1",
+    "@fontsource-variable/hanken-grotesk": "^5.3.1",
     "three": "^0.187.0"
   },
   "devDependencies": {
     "@ownclouders/tsconfig": "^0.0.7",
-    "@playwright/test": "^1.65.1",
-    "@types/node": "^26.6.6",
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^26.6.11",
     "@types/three": "^0.187.0",
     "typescript": "^7.0.2",
-    "vite-plus": "^1.7.0"
+    "vite-plus": "^1.9.0"
   },
   "engines": {
     "node": ">=26"
