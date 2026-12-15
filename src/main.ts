@@ -14,6 +14,7 @@ import {
   dateOf,
   esc,
   fmt,
+  labelName,
   lowerBound as lowerBoundIn,
   monthYear,
   shardOf
@@ -171,7 +172,8 @@ const labels = data.projects.map((p, pi) => {
   const b = document.createElement('button')
   b.type = 'button'
   b.className = 'plabel'
-  b.textContent = p.name
+  // the text sits in its own span so it can fade on a rename without touching the label's own fade
+  b.append(document.createElement('span'))
   b.style.setProperty('--c', p.color)
   b.addEventListener('click', () => {
     if (!sky) return
@@ -190,9 +192,32 @@ stars.birth.forEach((b, i) => {
     projectFirst[stars.project[i]] = Math.min(projectFirst[stars.project[i]], b)
 })
 const projectRadius = data.projects.map((p) => p.radius)
+// a constellation can carry an earlier name (Desktop was csync): the label follows the day
+const labelText = data.projects.map(() => '')
+const labelSwap = data.projects.map((): ReturnType<typeof setTimeout> | undefined => undefined)
+const RENAME_MS = 360
+function nameLabel(pi: number, name: string) {
+  const instant = labelText[pi] === '' || reduced
+  labelText[pi] = name
+  const span = labels[pi].firstElementChild as HTMLElement
+  clearTimeout(labelSwap[pi])
+  if (instant || !labels[pi].classList.contains('on')) {
+    span.textContent = name
+    return
+  }
+  // brief crossfade: out, swap the text at the dip, back in
+  span.animate([{ opacity: 1 }, { opacity: 0 }, { opacity: 1 }], {
+    duration: RENAME_MS,
+    easing: 'ease-in-out'
+  })
+  labelSwap[pi] = setTimeout(() => (span.textContent = labelText[pi]), RENAME_MS / 2)
+}
+data.projects.forEach((p, pi) => nameLabel(pi, labelName(p, state.day)))
 function placeLabels() {
   if (!sky) return
   data.projects.forEach((p, pi) => {
+    const name = labelName(p, state.day)
+    if (name !== labelText[pi]) nameLabel(pi, name)
     const s = sky.toScreen(p.center[0], p.center[1] + projectRadius[pi] * 0.62 + 0.02)
     const show =
       state.day >= Math.max(projectFirst[pi] + 120, p.since ?? 0) &&

@@ -360,7 +360,10 @@ const MILESTONE_REPOS: Record<string, [title: string, sub: string]> = {
     'The first lines of ownCloud Server',
     'A few people, a simple idea: your files, on your own server.'
   ],
-  client: ['The desktop client is born', 'Sync arrives on Linux, macOS and Windows.'],
+  client: [
+    'The desktop client is born',
+    'Built on csync: sync arrives on Linux, macOS and Windows.'
+  ],
   android: ['ownCloud lands on Android', 'Your files go mobile.'],
   docs: ['Documentation finds a home', 'Knowledge, written down for everyone who comes next.'],
   'ios-legacy': ['ownCloud arrives on iOS', 'iPhone and iPad join the sky.'],
@@ -453,7 +456,9 @@ const sky: SkyData = {
     ...p,
     center: [r4(CENTERS[i][0]), r4(CENTERS[i][1])],
     radius: r4(RADII[i] || 0.1),
-    since: projectSince[i]
+    since: projectSince[i],
+    // the desktop client grew out of csync, whose history is part of the same repo
+    ...(p.id === 'desktop' ? { formerly: { name: 'csync', until: dayOf(ROOTS_BIRTH) } } : {})
   })),
   totals: {
     people: list.filter((x) => x.kind !== 1).length,

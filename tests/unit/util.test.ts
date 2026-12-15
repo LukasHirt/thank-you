@@ -5,12 +5,14 @@ import {
   dayOf,
   esc,
   fmt,
+  labelName,
   longDate,
   lowerBound,
   monthYear,
   plural,
   shardOf
 } from '../../src/util.ts'
+import type { Project } from '../../src/types.ts'
 
 describe('esc', () => {
   it('escapes HTML special characters', () => {
@@ -66,5 +68,25 @@ describe('shardOf', () => {
     expect(shardOf('LukasHirt')).toBe('l')
     expect(shardOf('0xdeadbeef')).toBe('0')
     expect(shardOf('-dash')).toBe('_')
+  })
+})
+
+describe('labelName', () => {
+  const base: Project = {
+    id: 'desktop',
+    name: 'Desktop',
+    color: '#fff',
+    center: [0, 0],
+    radius: 0.1,
+    since: 20
+  }
+  const desktop: Project = { ...base, formerly: { name: 'csync', until: 412 } }
+  it('shows the former name before the rename, the name from that day on', () => {
+    expect(labelName(desktop, 411)).toBe('csync')
+    expect(labelName(desktop, 412)).toBe('Desktop')
+    expect(labelName(desktop, 5000)).toBe('Desktop')
+  })
+  it('is the name for a project that was never renamed', () => {
+    expect(labelName(base, 0)).toBe('Desktop')
   })
 })
