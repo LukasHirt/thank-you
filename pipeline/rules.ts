@@ -1,6 +1,6 @@
 // Pure rules of the data pipeline: no file system, no network. Imported by the
 // pipeline scripts and covered by tests/pipeline.
-import type { PeopleShard, SkyData } from '../src/types.ts'
+import type { Beat, PeopleShard, SkyData } from '../src/types.ts'
 
 // ---------- bots & non-people
 
@@ -132,6 +132,45 @@ export function persona(p: PersonaStats): Persona {
       `Active in ${yearsActive} different years. Reliable, like a star you can navigate by.`
     ]
   return ['The Builder', 'You rolled up your sleeves and helped build ownCloud.']
+}
+
+// ---------- chapters
+
+/** "YYYY-MM" of a story day (days since 2010-01-01, UTC). */
+function monthOf(day: number): string {
+  return new Date(Date.UTC(2010, 0, 1) + day * 86400000).toISOString().slice(0, 7)
+}
+
+/**
+ * Project chapters in the same calendar month share one chapter, so every chapter keeps its
+ * true date and none is dropped by the spacing rule. Takes beats sorted by day; a project beat
+ * is folded into the previous kept project beat of its month: that beat keeps its day and
+ * project, lists the other projects in `also` and joins the titles and subtitles.
+ * Other kinds are never merged. Does not modify its argument.
+ */
+export function mergeSameMonth(beats: readonly Beat[]): Beat[] {
+  const out: Beat[] = []
+  let last: Beat | null = null
+  for (const b of beats) {
+    if (b.kind !== 'project') {
+      out.push(b)
+      continue
+    }
+    if (last && monthOf(last.day) === monthOf(b.day)) {
+      const merged: Beat = {
+        ...last,
+        title: `${last.title}, and ${b.title}`,
+        sub: [last.sub, b.sub].filter(Boolean).join(' '),
+        also: [...(last.also ?? []), b.project, ...(b.also ?? [])]
+      }
+      out[out.indexOf(last)] = merged
+      last = merged
+      continue
+    }
+    out.push(b)
+    last = b
+  }
+  return out
 }
 
 // ---------- privacy

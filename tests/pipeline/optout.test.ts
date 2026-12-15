@@ -84,7 +84,8 @@ function fixture(): { sky: SkyData; shards: Record<string, PeopleShard> } {
         sub: '@alice joins the sky.',
         project: 0
       },
-      { day: 30, kind: 'project', star: 1, title: 'Something', sub: 'unrelated', project: 0 }
+      { day: 30, kind: 'project', star: 1, title: 'Something', sub: 'unrelated', project: 0 },
+      { day: 40, kind: 'project', title: 'Two at once', sub: 'shared', project: 0, also: [1] }
     ],
     releases: [],
     stars: {
@@ -123,6 +124,7 @@ describe('applyOptout', () => {
     expect(res.sky.milestones[0].title).toBe('Contributor number 100')
     expect(res.sky.milestones[1].sub).toBe('@alice joins the sky.')
     expect(res.sky.milestones[2].sub).toBe('unrelated')
+    expect(res.sky.milestones[3]).toEqual(sky.milestones[3])
   })
 
   it('keeps totals and every other star column unchanged', () => {

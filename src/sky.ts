@@ -32,6 +32,9 @@ interface Instant {
 }
 
 const GOLD = new THREE.Color('#ffcb6b')
+/** project indices as a bitmask for the star shader (bit k = project k) */
+const mask = (projects: readonly number[]) =>
+  projects.reduce((m, pi) => (pi >= 0 ? m | (1 << pi) : m), 0)
 
 const starVertex = /* glsl */ `
   attribute float aBirth;
@@ -49,10 +52,12 @@ const starVertex = /* glsl */ `
   uniform float uDim;        // dim everything except highlighted (0..1)
   uniform float uSizeScale;
   uniform float uBoostProject; // a chapter's constellation flares up
+  uniform float uBoostAlso;    // bitmask of further projects flaring with it
   uniform float uBoost;
   uniform float uWaveT;        // finale: a wave of light ripples outward (world units travelled)
   uniform float uRelease;      // 0..1 while a chapter lets go of its stars, -1 otherwise
   uniform float uReleaseProject; // project index, -2 = every star
+  uniform float uReleaseAlso;    // bitmask of further projects letting go with it
   varying vec3 vColor;
   varying float vAlpha;
   varying float vSpike;
@@ -71,7 +76,8 @@ const starVertex = /* glsl */ `
     // when a chapter ends, its stars are drawn towards the heart of their
     // constellation and spring back, like a breath out
     float released = 0.0;
-    if (uRelease >= 0.0 && (uReleaseProject < -1.5 || abs(aCenter.z - uReleaseProject) < 0.5)) {
+    if (uRelease >= 0.0 && (uReleaseProject < -1.5 || abs(aCenter.z - uReleaseProject) < 0.5
+        || bit(uReleaseAlso, aCenter.z) > 0.5)) {
       released = 1.0;
       float pull = sin(uRelease * 3.14159) * (0.32 - 0.12 * uRelease);
       p = mix(p, vec3(aCenter.xy, 0.0), pull);
@@ -88,7 +94,8 @@ const starVertex = /* glsl */ `
 
     float size = aSize * (1.0 + 1.0 * flare) * (0.85 + 0.35 * activeNow);
     // chapter boost + finale wave
-    float boost = uBoost * (uBoostProject < -1.5 ? 0.3 : step(abs(aCenter.z - uBoostProject), 0.5));
+    float boost = uBoost * (uBoostProject < -1.5 ? 0.3
+      : max(step(abs(aCenter.z - uBoostProject), 0.5), bit(uBoostAlso, aCenter.z)));
     float wave = uWaveT > 0.0 ? exp(-pow((length(position.xy) - uWaveT) * 5.0, 2.0)) : 0.0;
     size *= 1.0 + 0.9 * boost + 1.1 * wave;
     float after = released * (1.0 - uRelease) * (1.0 - uRelease);
@@ -221,7 +228,12 @@ export class Sky {
   insets = { top: 0, bottom: 0 }
   selected: number | null = null
   collab: number[] = []
-  boost = { project: -1, value: 0, target: 0 }
+  boost: { project: number; also: readonly number[]; value: number; target: number } = {
+    project: -1,
+    also: [],
+    value: 0,
+    target: 0
+  }
   waveStart: number | null = null
   releaseStart: number | null = null
   releaseDur = 1.6
@@ -270,7 +282,7 @@ export class Sky {
     this.#buildConstellations()
     this.#buildCollabLines()
     this.#buildShockwaves()
-    this.boost = { project: -1, value: 0, target: 0 }
+    this.boost = { project: -1, also: [], value: 0, target: 0 }
     this.waveStart = null
     this.orbit = 1 // 0 = still camera
 
@@ -350,10 +362,12 @@ export class Sky {
       uDim: { value: 0 },
       uSizeScale: { value: 1 },
       uBoostProject: { value: -1 },
+      uBoostAlso: { value: 0 },
       uBoost: { value: 0 },
       uWaveT: { value: -1 },
       uRelease: { value: -1 },
-      uReleaseProject: { value: -1 }
+      uReleaseProject: { value: -1 },
+      uReleaseAlso: { value: 0 }
     }
     this.starMaterial = new THREE.ShaderMaterial({
       uniforms: this.starUniforms,
@@ -486,21 +500,24 @@ export class Sky {
     this.shocks.push({ mesh, t: 0, dur })
   }
 
-  /** make one constellation flare up for a moment */
-  flareProject(pi: number, value = 1) {
+  /** make a constellation (and the ones in `also`) flare up for a moment */
+  flareProject(pi: number, value = 1, also: readonly number[] = []) {
     this.boost.project = pi
+    this.boost.also = also
     this.boost.target = value
     this.starUniforms.uBoostProject.value = pi
+    this.starUniforms.uBoostAlso.value = mask(also)
   }
   unflare() {
     this.boost.target = 0
   }
 
   /** a chapter lets go: its stars contract towards their centre and settle back */
-  release(project: number, duration = 1.6) {
+  release(project: number, duration = 1.6, also: readonly number[] = []) {
     this.releaseStart = this.time
     this.releaseDur = duration
     this.starUniforms.uReleaseProject.value = project
+    this.starUniforms.uReleaseAlso.value = mask(also)
   }
 
   /** finale: a wave of light from the centre outward */
@@ -658,7 +675,8 @@ export class Sky {
         else hi = m
       }
       glow[pi] =
-        Math.min(1, Math.sqrt(lo / 300)) + (pi === this.boost.project ? this.boost.value * 1.5 : 0)
+        Math.min(1, Math.sqrt(lo / 300)) +
+        (pi === this.boost.project || this.boost.also.includes(pi) ? this.boost.value * 1.5 : 0)
     })
   }
 

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vite-plus/test'
 import {
+  chapterFrame,
+  chapterProjects,
   countUpTo,
   dateOf,
   dayOf,
@@ -88,5 +90,39 @@ describe('labelName', () => {
   })
   it('is the name for a project that was never renamed', () => {
     expect(labelName(base, 0)).toBe('Desktop')
+  })
+})
+
+describe('chapter framing', () => {
+  const projects = [
+    { center: [0, 0] as [number, number], radius: 0.62 },
+    { center: [0.2744, 0.8412] as [number, number], radius: 0.3273 },
+    { center: [0.2744, -0.8412] as [number, number], radius: 0.2851 },
+    { center: [1, 1] as [number, number], radius: 0.1 }
+  ]
+
+  it('lists the chapter projects that exist, the main one first', () => {
+    expect(chapterProjects({ project: 2 }, 4)).toEqual([2])
+    expect(chapterProjects({ project: 2, also: [1] }, 4)).toEqual([2, 1])
+    expect(chapterProjects({ project: -1 }, 4)).toEqual([])
+    expect(chapterProjects({ project: -2, also: [9, 3] }, 4)).toEqual([3])
+  })
+
+  it('frames one constellation exactly as before', () => {
+    expect(chapterFrame(projects, [0], 2)).toEqual({ x: 0, y: 0, dist: 0.62 * 4.6 })
+    expect(chapterFrame(projects, [3], 2)).toEqual({ x: 1, y: 1, dist: 1.05 })
+  })
+
+  it('frames several constellations around their middle, with their radii', () => {
+    const f = chapterFrame(projects, [2, 1], 99)
+    expect(f.x).toBeCloseTo(0.2744)
+    expect(f.y).toBeCloseTo((0.8412 + 0.3273 - 0.8412 - 0.2851) / 2)
+    // far enough out for the farther edge of both
+    const reach = Math.max(Math.abs(0.8412 - f.y) + 0.3273, Math.abs(-0.8412 - f.y) + 0.2851)
+    expect(f.dist).toBeCloseTo(reach * 4.6)
+  })
+
+  it('never zooms out beyond the whole sky for several constellations', () => {
+    expect(chapterFrame(projects, [2, 1], 3).dist).toBe(3)
   })
 })

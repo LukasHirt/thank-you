@@ -101,3 +101,33 @@ export function $<T extends Element = HTMLElement>(
 export function shardOf(login: string): string {
   return login[0].toLowerCase().replace(/[^a-z0-9]/, '_')
 }
+
+/** The projects a chapter is about, main one first; indices that don't exist are left out. */
+export function chapterProjects(b: { project: number; also?: number[] }, count: number): number[] {
+  return [b.project, ...(b.also ?? [])].filter((i) => i >= 0 && i < count)
+}
+
+/**
+ * Where the camera looks for a chapter's constellations and how far away it stays.
+ * One constellation: its centre, far enough for its radius. Several: the middle of them all,
+ * far enough for every edge, but never farther than `maxDist` (the whole sky).
+ */
+export function chapterFrame(
+  projects: readonly { center: readonly [number, number]; radius: number }[],
+  idxs: readonly number[],
+  maxDist: number
+): { x: number; y: number; dist: number } {
+  const ps = idxs.map((i) => projects[i])
+  if (ps.length === 1) {
+    const [p] = ps
+    return { x: p.center[0], y: p.center[1], dist: Math.max(1.05, p.radius * 4.6) }
+  }
+  const x0 = Math.min(...ps.map((p) => p.center[0] - p.radius)),
+    x1 = Math.max(...ps.map((p) => p.center[0] + p.radius)),
+    y0 = Math.min(...ps.map((p) => p.center[1] - p.radius)),
+    y1 = Math.max(...ps.map((p) => p.center[1] + p.radius))
+  const x = (x0 + x1) / 2,
+    y = (y0 + y1) / 2
+  const reach = Math.max(...ps.map((p) => Math.hypot(p.center[0] - x, p.center[1] - y) + p.radius))
+  return { x, y, dist: Math.min(maxDist, Math.max(1.05, reach * 4.6)) }
+}

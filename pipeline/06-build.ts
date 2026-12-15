@@ -11,6 +11,7 @@ import {
   PROJECTS,
   findEmail,
   isBot,
+  mergeSameMonth,
   normName,
   persona,
   projectOf,
@@ -133,6 +134,9 @@ function person(key: string): Person {
 // counted in stats, but a star is born with its first contribution in the ownCloud era.
 const OC_START = '2010-01-17'
 const ROOTS_BIRTH = '2011-02-17' // Mirall, the future desktop client, starts
+// The iOS app was in use before its source was public: ios-legacy's first issue is from
+// 2012-10-29, its git history only starts in 2014.
+const IOS_BIRTH = '2012-10-29'
 function touch(p: Person, date: string, repo: string, type: ContributionType, text: string | null) {
   if (!p.first || date < p.first.date) p.first = { date, repo, type, text }
   if (date >= OC_START && (!p.firstOC || date < p.firstOC)) p.firstOC = date
@@ -353,6 +357,7 @@ const firstDayOfRepo = new Map<string, string>()
 for (const [repo, , , , date] of allCommits)
   if (!firstDayOfRepo.has(repo) && date >= OC_START) firstDayOfRepo.set(repo, date)
 firstDayOfRepo.set('client', ROOTS_BIRTH)
+firstDayOfRepo.set('ios-legacy', IOS_BIRTH)
 // Chapters ("beats"): the show slows down and holds on each of these.
 // Kept neutral on purpose: no individual is singled out as a founder.
 const MILESTONE_REPOS: Record<string, [title: string, sub: string]> = {
@@ -431,10 +436,12 @@ beats.push({
   project: -1,
   year: peakYear
 })
-// two beats too close together feel rushed: keep the earlier one
 beats.sort((a, b) => a.day - b.day)
-const milestones = beats.filter(
-  (b, k) => k === 0 || b.day - beats[k - 1].day > 60 || b.kind === 'count'
+// project chapters of the same month share one chapter
+const chapters = mergeSameMonth(beats)
+// two beats too close together feel rushed: keep the earlier one
+const milestones = chapters.filter(
+  (b, k) => k === 0 || b.day - chapters[k - 1].day > 60 || b.kind === 'count'
 )
 
 // a constellation gets its name once its project has real history: the earliest first
